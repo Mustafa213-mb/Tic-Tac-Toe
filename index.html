@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tic Tac Toe</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg1: #0f1724;
+            /* dark navy */
+            --bg2: #0b1220;
+            /* deeper */
+            --card: rgba(255, 255, 255, 0.04);
+            --glass: rgba(255, 255, 255, 0.06);
+            --accent: linear-gradient(90deg, #7b6aff, #3dd9c6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --muted: rgba(255, 255, 255, 0.6);
+            --glass-blur: 12px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(59, 28, 198, 0.18), transparent),
+                radial-gradient(900px 500px at 90% 90%, rgba(61, 217, 198, 0.06), transparent),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 980px;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .game-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 28px;
+            backdrop-filter: blur(var(--glass-blur));
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .title h1 {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            font-weight: 600;
+            font-size: 20px;
+            letter-spacing: 0.2px
+        }
+
+        .title p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            appearance: none;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn.ghost {
+            background: transparent
+        }
+
+        .btn.pulse {
+            background: var(--accent);
+            background-clip: padding-box;
+            color: #051224;
+            border: 0;
+            box-shadow: 0 6px 22px rgba(123, 106, 255, 0.16);
+        }
+
+        .board-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            padding: 6px
+        }
+
+        .board {
+            width: 360px;
+            height: 360px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 12px;
+            padding: 14px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .cell {
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 26px;
+            height: 100%;
+            user-select: none;
+            cursor: pointer;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            transition: transform .18s ease, box-shadow .18s ease;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .cell:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 16px 28px rgba(2, 6, 23, 0.6)
+        }
+
+        .cell.x {
+            background-image: linear-gradient(135deg, rgba(123, 106, 255, 0.12), rgba(61, 217, 198, 0.06));
+        }
+
+        .cell.o {
+            background-image: linear-gradient(135deg, rgba(61, 217, 198, 0.06), rgba(123, 106, 255, 0.08));
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 320px;
+            align-items: stretch;
+            backdrop-filter: blur(var(--glass-blur));
+        }
+
+        .player1,
+        .player2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+        }
+
+        .avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            background: linear-gradient(135deg, #7b6aff, #3dd9c6);
+            color: #031124;
+            box-shadow: 0 8px 20px rgba(61, 217, 198, 0.06);
+        }
+
+        .pinfo {
+            flex: 1
+        }
+
+        .pinfo h4 {
+            margin: 0;
+            font-size: 15px
+        }
+
+        .pinfo p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .score {
+            font-weight: 800;
+            font-size: 20px
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 10px
+        }
+
+        .htp-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .htp-card {
+            width: 90%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .htp-card h2 {
+            margin: 0 0 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px
+        }
+
+        .htp-card ul {
+            text-align: left;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px
+        }
+
+        .htp-card ul li {
+            margin-bottom: 6px
+        }
+
+        .pw-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .pw-card {
+            width: 90%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .pw-card h2 {
+            margin: 0 0 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px
+        }
+
+        @media (max-width:980px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .board {
+                width: 320px;
+                height: 320px
+            }
+        }
+
+        .brand {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 1px
+        }
+
+        .line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.02), transparent);
+            margin: 8px 0;
+            border-radius: 2px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="game-card">
+            <div class="header">
+                <div class="title">
+                    <h1>Tic Tac Toe</h1>
+                </div>
+                <div class="controls">
+                    <button class="btn undo">Undo</button>
+                    <button class="btn pulse new">New Game</button>
+                </div>
+            </div>
+
+            <div class="board-wrap">
+                <div style="display:flex;gap:12px;align-items:center;width:100%;justify-content:space-between">
+                    <div style="color:var(--muted);font-weight:600">Turn: <span class="turn"
+                            style="font-weight:800;color:whitesmoke">X</span></div>
+                    <div style="color:var(--muted);font-size:13px">Best of 5 • Classic</div>
+                </div>
+
+                <div class="board">
+                    <div class="cell" role="button" tabindex="0"></div>
+                    <div class="cell" role="button" tabindex="1"> </div>
+                    <div class="cell" role="button" tabindex="2"> </div>
+                    <div class="cell" role="button" tabindex="3"> </div>
+                    <div class="cell" role="button" tabindex="4"> </div>
+                    <div class="cell" role="button" tabindex="5"> </div>
+                    <div class="cell" role="button" tabindex="6"> </div>
+                    <div class="cell" role="button" tabindex="7"> </div>
+                    <div class="cell" role="button" tabindex="8"> </div>
+                </div>
+
+                <div style="display:flex;width:100%;justify-content:center">
+                    <button class="btn htp">How to Play</button>
+                </div>
+
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                    <div style="font-weight:700">Match Summary</div>
+                    <div class="line"></div>
+                </div>
+                <div style="text-align:right;color:var(--muted);font-size:13px">Session</div>
+            </div>
+
+            <div class="player1">
+                <div class="avatar">X</div>
+                <div class="pinfo">
+                    <h4>Player 1</h4>
+                    <p>Human</p>
+                </div>
+                <div class="score">0</div>
+            </div>
+
+            <div class="player2">
+                <div class="avatar" style="background:linear-gradient(135deg,#ffd08a,#ff7ab6);color:#081018">O</div>
+                <div class="pinfo">
+                    <h4>Player 2</h4>
+                    <p>Human</p>
+                </div>
+                <div class="score">0</div>
+            </div>
+
+            <div style="margin-top:auto">
+                <div class="line"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+                    <div style="font-size:13px;color:var(--muted)">Designed with ♥</div>
+                    <div style="font-weight:700">v1.0</div>
+                </div>
+            </div>
+        </aside>
+        <div id="howToPlay" class="htp-overlay">
+            <div class="htp-card">
+                <h2>How to Play</h2>
+                <ul>
+                    <li>Player 1 is <strong>X</strong>, Player 2 is <strong>O</strong>.</li>
+                    <li>Players take turns tapping a cell.</li>
+                    <li>First to make 3 in a row (line, column, or diagonal) wins.</li>
+                    <li>If the board fills with no winner → Draw.</li>
+                    <li>Note- Only One recent Chance can be undo</li>
+                    <br><br>
+                    <li>Player who will win Majority Matches in Best of will win The Tournament</li>
+                </ul>
+                <button class="btn pulse" onclick="document.getElementById('howToPlay').style.display='none'">Got
+                    it</button>
+            </div>
+        </div>
+        <div id="player-win" class="pw-overlay">
+            <div class="pw-card">
+                <h2>Player 1 wins The game</h2>
+                <h4>Accept Your Defeat</h4>
+
+                <button class="btn pulse accept" onclick="document.getElementById('player-win').style.display='none'">I
+                    Accept</button>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <script>
+        let cells = document.getElementsByClassName("cell")
+        let undo = document.querySelector(".undo")
+        let turn = document.querySelector(".turn")
+        let newGm = document.querySelector(".new")
+        let accept = document.querySelector(".pw-card button")
+        let playerOne = document.querySelector(".player1 .score")
+        let playerTwo = document.querySelector(".player2 .score")
+
+        let chance = 0
+        let win = false
+
+        let selectedBox
+        let moves = 0
+
+        let scoreOne = 0
+        let scoreTwo = 0
+
+
+        let arrX = []
+        let arrY = []
+
+
+
+
+        function winner() {
+            const wins = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+
+            // Player 1
+            for (let combo of wins) {
+                if (combo.every(num => arrX.includes(num))) {
+                    document.getElementById('player-win').style.display = 'flex'
+                    document.querySelector('.pw-card h2').textContent = "Point Goes to player 1"
+                    document.querySelector('.pw-card h4').textContent = "Accept your Defeat"
+                    scoreOne++
+                    playerOne.textContent = `${scoreOne}`
+                    win = true
+                }
+            }
+
+            // Player 2
+            for (let combo of wins) {
+                if (combo.every(num => arrY.includes(num))) {
+                    document.getElementById('player-win').style.display = 'flex'
+                    document.querySelector('.pw-card h2').textContent = "Point Goes to player 2"
+                    document.querySelector('.pw-card h4').textContent = "Accept your Defeat"
+                    scoreTwo++
+                    playerTwo.textContent = `${scoreTwo}`
+                    win = true
+                }
+            }
+            if (win === false && moves === 9) {
+                document.getElementById('player-win').style.display = 'flex'
+                document.querySelector('.pw-card h2').textContent = "Its a Draw!!"
+                document.querySelector('.pw-card h4').textContent = ""
+            }
+
+
+            if (scoreOne === 3) {
+                document.getElementById('player-win').style.display = 'flex'
+                document.querySelector('.pw-card h2').textContent = "Victory Player 1"
+                accept.classList.add("reload")
+                accept.textContent = "New Game"
+                scoreOne = 0
+            }
+            if (scoreTwo === 3) {
+                document.getElementById('player-win').style.display = 'flex'
+                document.querySelector('.pw-card h2').textContent = "Victory Player 2"
+                accept.classList.add("reload")
+                accept.textContent = "New Game"
+                scoreTwo = 0
+            }
+        }
+        for (let cell of cells) {
+            cell.addEventListener("click", function (dets) {
+
+                selectedBox = dets.target
+                selectedBox.style.pointerEvents = "none"
+
+                if (chance === 0) {
+                    cell.classList.add("x");
+                    turn.textContent = "O";
+                    chance = 1;
+                    cell.innerHTML = "X"
+                    arrX.push(selectedBox.tabIndex)
+                    moves++
+                } else {
+                    cell.classList.add("o");
+                    turn.textContent = "X";
+                    chance = 0;
+                    cell.innerHTML = "O"
+                    arrY.push(selectedBox.tabIndex)
+                    moves++
+                }
+                winner();
+            });
+        }
+
+        function newGame() {
+            for (let cell of cells) {
+                cell.classList.remove("x");
+                cell.classList.remove("o");
+                cell.innerHTML = "";
+                cell.style.pointerEvents = "";
+            }
+
+            arrX = [];
+            arrY = [];
+            chance = 0;
+            turn.textContent = "X";
+            win = false
+            moves = 0
+        }
+
+
+        newGm.addEventListener("click", function () {
+            newGame();
+        })
+        accept.addEventListener("click", function () {
+            if (accept.classList.contains("reload")) {
+                window.location.reload();
+            } else {
+                newGame();
+            }
+        })
+
+        undo.addEventListener("click", function () {
+            selectedBox.classList.remove("o");
+            selectedBox.classList.remove("x");
+            selectedBox.innerHTML = "";
+            selectedBox.style.pointerEvents = "";
+            if (chance === 0) {
+                chance = 1
+                turn.textContent = "O";
+            } else {
+                chance = 0
+                turn.textContent = "X";
+            }
+
+        })
+
+
+
+
+        document.querySelector(".htp").addEventListener("click", function () {
+            document.getElementById('howToPlay').style.display = 'flex'
+        })
+
+
+    </script>
+    
+
+
+</body>
+
+
+</html>
